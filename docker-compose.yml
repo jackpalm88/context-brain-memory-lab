@@ -20,6 +20,7 @@
 services:
   postgres:
     container_name: cbml-db
+    restart: unless-stopped
     image: pgvector/pgvector:pg16
     environment:
       POSTGRES_DB: ${CBML_PG_DB:-cbml}
