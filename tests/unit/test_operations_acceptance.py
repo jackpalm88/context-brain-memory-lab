@@ -89,7 +89,37 @@ def _auth_override(app):
 # ---------------------------------------------------------------------------
 
 class TestOP1HealthTruthfulness:
-    """OP-1: /health must truthfully report service operability based on DATABASE_URL."""
+    """OP-1: /health must verify database readiness, including outages."""
+
+    @pytest.fixture(autouse=True)
+    def database_probe(self):
+        with patch("memory_lab.api.routers.health.psycopg2.connect") as connect:
+            connect.return_value.cursor.return_value.__enter__.return_value.fetchone.return_value = (1,)
+            yield connect
+
+    def test_health_unavailable_when_database_connection_fails(self, monkeypatch, database_probe):
+        import psycopg2
+        database_probe.side_effect = psycopg2.OperationalError("secret DSN must not leak")
+        response = _client_with_db(monkeypatch).get("/health")
+        assert response.status_code == 503
+        assert response.json()["reason"] == "database_unavailable"
+        assert "secret" not in response.text
+
+    def test_health_unavailable_when_query_fails(self, monkeypatch, database_probe):
+        import psycopg2
+        cursor = database_probe.return_value.cursor.return_value.__enter__.return_value
+        cursor.execute.side_effect = psycopg2.OperationalError("statement timeout")
+        response = _client_with_db(monkeypatch).get("/health")
+        assert response.status_code == 503
+        database_probe.return_value.close.assert_called_once()
+
+    def test_health_closes_connection_and_bounds_probe(self, monkeypatch, database_probe):
+        response = _client_with_db(monkeypatch).get("/health")
+        assert response.status_code == 200
+        database_probe.return_value.close.assert_called_once()
+        assert database_probe.call_args.kwargs["connect_timeout"] == 3
+        assert "statement_timeout=3000" in database_probe.call_args.kwargs["options"]
+
 
     def test_health_ok_when_database_url_configured(self, monkeypatch):
         """With DATABASE_URL set, /health returns status=ok."""
@@ -103,7 +133,7 @@ class TestOP1HealthTruthfulness:
         """Without DATABASE_URL, /health must NOT report status=ok."""
         client = _client_no_db(monkeypatch)
         resp = client.get("/health")
-        assert resp.status_code == 200
+        assert resp.status_code == 503
         body = resp.json()
         assert body["status"] != "ok", (
             f"Health reported 'ok' without DATABASE_URL — this is untruthful. Got: {body}"

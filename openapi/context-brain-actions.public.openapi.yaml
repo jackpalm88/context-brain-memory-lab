@@ -824,12 +824,18 @@ paths:
     get:
       operationId: health_check
       summary: "Service health"
-      description: "Returns service status. Reports 'unavailable' when DATABASE_URL is not configured."
+      description: "Returns service status after a bounded read-only database probe. Responds 503 with status 'unavailable' and a reason (database_url_not_configured | database_unavailable) when the database is not usable."
       tags: [health]
       security: []
       responses:
         "200":
-          description: "Health envelope"
+          description: "Health envelope (status ok)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "503":
+          description: "Health envelope (status unavailable, with reason)"
           content:
             application/json:
               schema:

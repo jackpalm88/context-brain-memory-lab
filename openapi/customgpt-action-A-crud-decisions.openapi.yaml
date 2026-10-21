@@ -136,6 +136,21 @@ paths:
                     type: string
                   version:
                     type: string
+        "503":
+          description: "Backend unavailable (status 'unavailable' with reason)"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  reason:
+                    type: string
+                  service:
+                    type: string
+                  version:
+                    type: string
 
   /v1/hubs:
     get:

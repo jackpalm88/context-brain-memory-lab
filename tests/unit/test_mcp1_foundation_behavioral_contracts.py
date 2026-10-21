@@ -20,6 +20,7 @@ The hermetic_client fixture is designed to be reusable across MCP-1..N contract 
 """
 from __future__ import annotations
 
+import json
 import uuid
 from types import SimpleNamespace
 from typing import Any, Dict, Optional
@@ -314,6 +315,17 @@ def test_health_C1_4_structured_error_preserves_status_code(monkeypatch: pytest.
     err = result.get("error", {})
     assert "status_code" in err, f"'status_code' missing from error: {err}"
     assert err["status_code"] == 503
+
+
+def test_health_C1_5_503_health_envelope_passes_through(monkeypatch: pytest.MonkeyPatch) -> None:
+    """C1.5 — a 503 carrying the health envelope is surfaced as health state, not a generic error."""
+    body = json.dumps({"status": "unavailable", "reason": "database_unavailable",
+                       "service": "memory-lab-api", "version": "1.0.0"})
+    monkeypatch.setattr(mcp_tools, "_client", lambda: _fail_client(503, body))
+    result = mcp_tools.memory_lab_health()
+    assert result["status"] == "unavailable"
+    assert result["reason"] == "database_unavailable"
+    assert "ok" not in result and "error" not in result
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

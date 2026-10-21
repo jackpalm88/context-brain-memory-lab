@@ -56,8 +56,20 @@ def memory_lab_health() -> Dict[str, Any]:
 
     Returns service status, name and version. Call first when a tool sequence
     fails unexpectedly to distinguish backend-down from request errors.
+    A 503 carrying the health envelope is returned as that envelope
+    (status='unavailable' plus reason), not as a generic API error.
     """
-    return _call_api(_client().health)
+    try:
+        return _client().health()
+    except MemoryLabApiError as exc:
+        if exc.status_code == 503 and exc.body:
+            try:
+                body = json.loads(exc.body)
+            except ValueError:
+                body = None
+            if isinstance(body, dict) and body.get("status") == "unavailable" and "service" in body:
+                return _redact(body)
+        return _structured_api_error(exc)
 
 
 def memory_lab_content_create_id(content: Optional[str] = None, scope_hint: Optional[str] = None, workspace_id: Optional[str] = None) -> Dict[str, Any]:
