@@ -43,7 +43,7 @@ Full walkthrough (demo corpus, decision records, teardown):
 
 ## Connect your AI clients
 
-- **MCP** (Claude Code, Claude Desktop, any MCP agent): 34 tools over stdio or
+- **MCP** (Claude Code, Claude Desktop, any MCP agent): 36 tools over stdio or
   streamable-http — **[docs/MCP.md](docs/MCP.md)**
 - **Custom GPTs / GPT Actions**: two-part Action schema (A + B — split only
   because ChatGPT Actions caps schemas at 30 tools, not a conceptual split),

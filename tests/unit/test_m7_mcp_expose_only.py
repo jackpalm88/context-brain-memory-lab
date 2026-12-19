@@ -26,7 +26,7 @@ def test_m7_tools_are_registered_in_approved_surface_and_server_entrypoint():
     # 32 = production parity (closed 2026-06-28) + the public-only kernel
     # capabilities minted by Consumer Findings: list_current_state_anchors
     # (CF-003) and list_decisions_for_content (CF-002) — public LEADS production.
-    assert len(APPROVED_TOOLS) == 34
+    assert len(APPROVED_TOOLS) == 36
 
     server_source = Path("memory_lab/mcp/server.py").read_text()
     for name in M7_TOOL_NAMES:

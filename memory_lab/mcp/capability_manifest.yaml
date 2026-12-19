@@ -191,6 +191,26 @@ tools:
         when: "the full body or tier/score fields of the current item are needed"
     failure: "422 on empty scope or unknown memory_type. count=0 means no active anchor exists for that (normalized) scope — an unclaimed scope, not an error."
 
+  - name: trusted_promote_current_state
+    role: write
+    answers:
+      - "Make this the canonical current state of fact <state_identity>."
+      - "Replace what is current for <state_identity> with this, explicitly."
+    use_when: "You are an allowlisted trusted caller and must set canonical current state for an explicit (memory_type, state_identity) key, superseding the prior active anchor for that key only."
+    avoid_when: "Ordinary saves — use memory_lab_content_create_id (it cannot and should not create canonical anchors); you do not know the exact state_identity (this tool never infers it)."
+    determinism: deterministic
+    required_inputs: [content, memory_type, state_identity]
+    optional_inputs: [scope_hint, quick_summary]
+    output_kind: id_envelope
+    response_shape:
+      kind: id_envelope
+    key_signals: [trusted_current_state_promotion, previous_anchor_id, previous_content_id, current_anchor, supersession_chain]
+    suggested_followups:
+      - tool: list_current_state_anchors
+        when: "read back the active anchor using the returned readback.anchors_query"
+    failure: "403 trusted_current_state_promoter_required when the caller's role is not in the trusted set (default owner,admin,service_agent; MEMORY_LAB_TRUSTED_CURRENT_STATE_PROMOTION_ROLES). 422 on unknown memory_type or empty state_identity."
+    honest_contract: "Supersession is keyed only by (workspace_id, memory_type, state_identity) and never inferred from text, scope or classifier output. Governance discard and dedup are bypassed by design for this trusted path. Rollback is another trusted promotion restoring the prior content, not an undo."
+
   - name: update_node_metadata
     role: read
     answers:
