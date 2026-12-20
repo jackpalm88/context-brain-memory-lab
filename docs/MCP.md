@@ -1,6 +1,6 @@
 # MCP Setup — Context Brain Memory Lab
 
-OpenCB exposes **34 MCP tools** (save, retrieval, grounded ask, hubs, graph,
+OpenCB exposes **36 MCP tools** (save, retrieval, grounded ask, hubs, graph,
 decisions, current-state anchors) with the same semantics as the REST API.
 Two transports are available:
 
