@@ -9,8 +9,8 @@
 #
 #   docker compose --profile demo up seed
 #
-# Ports default to 5433/8088 to avoid clashing with an existing local Postgres
-# or API; override with CBML_PG_PORT / CBML_API_PORT.
+# Publish only on the host loopback interface. CBML_PG_PORT and CBML_API_PORT
+# change the host port numbers without changing the bind address.
 #
 # Posture: this stack is a LOCAL DEVELOPMENT onboarding path. Auth runs in
 # local_dev_bypass mode with a fixed bootstrap subject. For anything
@@ -27,7 +27,7 @@ services:
       POSTGRES_USER: ${CBML_PG_USER:-cbml}
       POSTGRES_PASSWORD: ${CBML_PG_PASSWORD:-cbml-local-dev}
     ports:
-      - "${CBML_PG_PORT:-5433}:5432"
+      - "127.0.0.1:${CBML_PG_PORT:-5433}:5432"
     volumes:
       - cbml_pg_data:/var/lib/postgresql/data
     healthcheck:
@@ -75,7 +75,7 @@ services:
       MEMORY_LAB_AUTH_ALLOW_LOCAL_DEV_BYPASS: ${MEMORY_LAB_AUTH_ALLOW_LOCAL_DEV_BYPASS:-true}
       MEMORY_LAB_DEFAULT_AUTH_SUBJECT_ID: ${CBML_DEV_SUBJECT_ID:-11111111-1111-1111-1111-111111111111}
     ports:
-      - "${CBML_API_PORT:-8088}:8000"
+      - "127.0.0.1:${CBML_API_PORT:-8088}:8000"
     restart: unless-stopped
     networks: [cbml-net]
 

@@ -7,6 +7,10 @@ The fastest path to a working API — no Python install, no database setup, no p
 - Docker ≥ 24 with Compose v2 plugin (`docker compose` — not `docker-compose`)
 - Ports 5433 and 8088 free (override with `CBML_PG_PORT` / `CBML_API_PORT` in `.env`)
 
+Compose publishes the API and PostgreSQL on `127.0.0.1` for local use.
+Keep the development authentication bypass off shared networks. Use Docker
+Engine 28 or newer for [loopback isolation on a shared LAN](https://docs.docker.com/engine/network/port-publishing/).
+
 ## 1. Clone
 
 ```bash
@@ -38,7 +42,9 @@ curl http://127.0.0.1:8088/health
 # Expected: {"status":"ok","service":"memory-lab-api","version":"1.0.0"}
 ```
 
-Or run the quickstart smoke script (requires curl + jq):
+For a fuller check, run the quickstart smoke script with curl and jq.
+It saves a probe and requires its exact `content_id` in the search results.
+Other records can appear before it.
 
 ```bash
 bash scripts/dx1_quickstart_smoke.sh

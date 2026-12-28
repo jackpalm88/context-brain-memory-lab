@@ -76,27 +76,16 @@ echo "Step 3: POST /v1/retrieval/search (retrieve probe)"
 if [ -z "$CONTENT_ID" ]; then
   step_fail "search — skipped (no content_id from save step)"
 else
-  SEARCH_RESP=$(curl -sf --max-time 15 -X POST "$API_URL/v1/retrieval/search" \
+  if ! SEARCH_RESP=$(curl -sf --max-time 15 -X POST "$API_URL/v1/retrieval/search" \
     -H 'Content-Type: application/json' \
-    -d "{\"query\": \"${PROBE_TOKEN}\"}" \
-    2>&1) || {
+    -d "{\"query\": \"${PROBE_TOKEN}\"}"); then
     step_fail "search — curl failed"
-    SEARCH_RESP=""
-  }
-  if [ -n "$SEARCH_RESP" ]; then
-    FOUND=$(echo "$SEARCH_RESP" | jq -r \
-      "[.results[]? | select(.content_id == \"$CONTENT_ID\")] | length" 2>/dev/null)
-    if [ "${FOUND:-0}" -gt 0 ]; then
-      step_pass "search — content_id=$CONTENT_ID found in results"
-    else
-      # Deterministic fallback: check results non-empty (probe token may not match without embeddings)
-      NRESULTS=$(echo "$SEARCH_RESP" | jq -r '.results | length' 2>/dev/null)
-      if [ "${NRESULTS:-0}" -gt 0 ]; then
-        step_pass "search — ${NRESULTS} result(s) returned (deterministic path; content_id match needs embeddings)"
-      else
-        step_fail "search — 0 results for probe token (response: $SEARCH_RESP)"
-      fi
-    fi
+  elif jq -es --arg id "$CONTENT_ID" '
+    length == 1 and (.[0].results | type == "array" and any(.[]; .content_id == $id))
+  ' <<<"$SEARCH_RESP" >/dev/null 2>&1; then
+    step_pass "search — content_id=$CONTENT_ID found in results"
+  else
+    step_fail "search — expected content_id=$CONTENT_ID in a valid results array"
   fi
 fi
 
