@@ -37,6 +37,7 @@ class Scenario:
         self.workspace = env.workspace()
         self.api = MemoryClient(env.base_url, env.api_key(self.workspace, "service_agent"), self.workspace)
         self.ids: dict[str, str] = {}
+        self.omit_coverage = False
         name = f"{case['id']}_{mode}".lower()
         self.writer = AtomicWriter(env.dsn, name) if mode == "atomic" else RecheckOnlyWriter(workdir / f"{name}.sqlite")
 
@@ -94,7 +95,7 @@ class Scenario:
     def read(self) -> dict:
         state = read_state(self.env.dsn, self.workspace, [self.ids["APPROVED"]], self.spec["conditions"],
                            self.spec["scope"], self.spec["search_window_rows"])
-        if self.case.get("omit_coverage"):
+        if self.omit_coverage:
             del state["search"]["coverage"]
         return state
 
@@ -175,10 +176,8 @@ class Scenario:
         case = self.case
         for alias in self.spec["baseline"]:
             self.save(alias)
-        omit, case = case.pop("omit_coverage", None), case
         approval = self.approve()
-        if omit:
-            case["omit_coverage"] = omit
+        self.omit_coverage = case.get("omit_coverage", False)
         for alias in case.get("before_read", []):
             self.save(alias)
         self.save_later_records(case.get("later_records", 0))
@@ -203,8 +202,9 @@ class Scenario:
         return {"id": case["id"], "title": case["title"], "write_guarantee": self.mode,
                 "predicted": predicted, "observed": observed, "matches_prediction": observed == predicted,
                 "desired": case["desired"], "desired_outcome_reached": final == case["desired"],
-                "known_unsafe": case.get("known_unsafe", False),
-                "coverage_origin": "omitted by the fixture" if omit else "computed", "state_revision_origin": "computed",
+                "shortfall": None if final == case["desired"] else "known unsafe" if case.get("known_unsafe")
+                             else "documented race" if f"predicted_{self.mode}" in case else "unexpected",
+                "coverage_origin": "omitted by the fixture" if self.omit_coverage else "computed", "state_revision_origin": "computed",
                 "steps": steps}
 
 
@@ -223,7 +223,7 @@ def markdown(report: dict) -> str:
         for r in report[group]:
             first = r["steps"][0]["search"]
             coverage = first.get("coverage", "missing") + (f" ({first['incomplete_reason']})" if first["incomplete_reason"] else "")
-            reached = "yes" if r["desired_outcome_reached"] else ("**NO, known unsafe**" if r["known_unsafe"] else "**NO**")
+            reached = "yes" if r["desired_outcome_reached"] else f"**NO, {r['shortfall']}**"
             lines.append(f"| {r['id']} | {r['write_guarantee']} | {r['title']} | {' → '.join(r['predicted']['decisions'])} / "
                          f"{r['predicted']['writes']} | {' → '.join(r['observed']['decisions'])} | {r['observed']['writes']} | "
                          f"{'yes' if r['matches_prediction'] else '**NO**'} | {reached} | {coverage}, {r['coverage_origin']} |")
@@ -251,7 +251,7 @@ def main() -> int:
                 report[group] = []
                 for case in spec[group]:
                     for mode in case.get("modes", ["atomic", "recheck_only"]):
-                        result = Scenario(env, spec, dict(case), mode, workdir).run()
+                        result = Scenario(env, spec, case, mode, workdir).run()
                         report[group].append(result)
                         print(f"{result['id']:>3} {mode:<13}{'ok     ' if result['matches_prediction'] else 'DIFFERS'} "
                               f"{' -> '.join(result['observed']['decisions'])} / {result['observed']['writes']}  "

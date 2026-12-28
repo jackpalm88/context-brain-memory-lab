@@ -30,7 +30,7 @@
         "writes": 1
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -73,7 +73,7 @@
         "writes": 1
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -116,7 +116,7 @@
         "writes": 0
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -159,7 +159,7 @@
         "writes": 0
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -202,7 +202,7 @@
         "writes": 0
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -252,7 +252,7 @@
         "writes": 0
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -302,7 +302,7 @@
         "writes": 0
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "omitted by the fixture",
       "state_revision_origin": "computed",
       "steps": [
@@ -344,7 +344,7 @@
         "writes": 0
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "omitted by the fixture",
       "state_revision_origin": "computed",
       "steps": [
@@ -386,7 +386,7 @@
         "writes": 0
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -429,7 +429,7 @@
         "writes": 0
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -474,7 +474,7 @@
         "writes": 0
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -541,7 +541,7 @@
         "writes": 0
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -608,7 +608,7 @@
         "writes": 0
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -673,7 +673,7 @@
         "writes": 0
       },
       "desired_outcome_reached": false,
-      "known_unsafe": false,
+      "shortfall": "documented race",
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -716,7 +716,7 @@
         "writes": 0
       },
       "desired_outcome_reached": false,
-      "known_unsafe": true,
+      "shortfall": "known unsafe",
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -766,7 +766,7 @@
         "writes": 0
       },
       "desired_outcome_reached": false,
-      "known_unsafe": true,
+      "shortfall": "known unsafe",
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -820,7 +820,7 @@
         "writes": 1
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -880,7 +880,7 @@
         "writes": 1
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -938,7 +938,7 @@
         "writes": 1
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -981,7 +981,7 @@
         "writes": 1
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -1024,7 +1024,7 @@
         "writes": 0
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -1067,7 +1067,7 @@
         "writes": 0
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -1110,7 +1110,7 @@
         "writes": 0
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
@@ -1153,7 +1153,7 @@
         "writes": 1
       },
       "desired_outcome_reached": true,
-      "known_unsafe": false,
+      "shortfall": null,
       "coverage_origin": "computed",
       "state_revision_origin": "computed",
       "steps": [
