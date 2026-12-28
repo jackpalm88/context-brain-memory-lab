@@ -1,8 +1,9 @@
 # Proposal: minimum fields for evidence freshness and search coverage
 
-**Draft 0.1 for discussion.** Not implemented on either side. Synthetic data only.
+**Draft 0.2 for discussion.** Not implemented on either side. Synthetic data only. Section 8 lists the changes since 0.1.
 
-**Goal:** a gate can tell "no contradictory evidence exists in the searched scope" from "none was found before the search stopped".
+**Goal:** a gate can tell "no contradictory evidence exists in the searched scope" from "none was found before the search
+stopped", and a write cannot rely on a state of the evidence that has since changed.
 
 ## 1. Stored with the approval
 
@@ -13,13 +14,20 @@
   "conditions": [{"id": "c1", "statement": "offline write replay is enabled"}],
   "required_search": {"scope": "demo-sync", "conditions": ["c1"]},
   "max_evidence_age_seconds": 60,
-  "acknowledged_findings": []
+  "acknowledged_findings": [],
+  "accepted_gaps": []
 }
 ```
 
-`acknowledged_findings` lists the contrary records (ID and revision) that the approver had already seen.
+`acknowledged_findings` lists the contrary records (ID and revision) that the approver had already seen. The 60 seconds are
+only an example.
 
-## 2. Returned by the memory system just before execution
+**Accepting an incomplete search.** A reviewer may accept a narrower search, but only by issuing a new approval that names the
+narrower scope in `required_search` and records what was left out in `accepted_gaps`, for example
+`{"scope": "demo-sync", "reason": "limit_reached"}`. The narrower scope must itself be searched completely. `accepted_gaps` is a
+record of uncertainty: it never changes a decision and never turns `incomplete` into `complete`.
+
+## 2. Returned by the memory system before execution
 
 ```json
 {
@@ -28,6 +36,7 @@
   "search": {
     "scope": "demo-sync",
     "conditions": ["c1"],
+    "state_revision": "rev-41",
     "coverage": "incomplete",
     "incomplete_reason": "limit_reached"
   },
@@ -41,12 +50,12 @@
 | `evidence[].revision` | Changes whenever the content changes |
 | `evidence[].status` | `current`, `superseded` or `unknown` |
 | `search.scope`, `search.conditions` | What was actually searched, not what was requested |
+| `search.state_revision` | Identifies the state of the scope. Changes whenever a record in it is added, changed, superseded or removed. Compared for equality only |
 | `search.coverage` | `complete`, `incomplete` or `unknown`. `complete` only if every eligible record in the scope was examined |
 | `search.incomplete_reason` | Required when `coverage` is `incomplete`, for example `limit_reached`, `timeout`, `source_unavailable` |
 | `findings[]` | `record_id`, `revision`, `relation` (`contradicts` or `unclassified`) and `condition_id`, which may be null only when unclassified |
 
 A missing field or an unrecognised value is treated as `unknown`, never as `complete` and never as "no finding".
-The 60-second limit above is only an example.
 
 `search.coverage` is about records searched. It is not the governance-requirement coverage in AIGov's epistemic readiness.
 
@@ -58,41 +67,76 @@ The 60-second limit above is only an example.
 | 2 | Memory unreadable, or any required field missing, unrecognised or `unknown` | INDETERMINATE |
 | 3 | Approved evidence superseded, or its revision changed | DENY |
 | 4 | A new finding contradicts an approved condition, or cannot be classified | REQUIRE_APPROVAL |
-| 5 | Evidence read too long ago, search narrower than required, or coverage `incomplete` | INDETERMINATE |
+| 5 | Evidence read too long ago, scope or conditions not the required ones, or coverage `incomplete` | INDETERMINATE |
 | 6 | Otherwise | ALLOW |
-
-Only ALLOW permits a write.
 
 Rule 2 comes before rule 4: a response that is not well formed is not used to decide anything, even if it lists a contradiction.
 That contradiction should still be shown to the reviewer. Rule 4 comes before rule 5: in a well-formed response, a contradiction
 that was found counts even if the search was incomplete.
 
-## 4. Shared scenario
+## 4. From ALLOW to the write
+
+ALLOW authorizes one write against one state. The authorization carries the `state_revision` of the read it was based on:
+
+```json
+{"action_sha256": "<hash of tool + arguments>", "scope": "demo-sync", "expected_state_revision": "rev-41"}
+```
+
+At execution the current `state_revision` must equal the expected one. If it differs or cannot be read, nothing is written and the
+gate reads and decides again.
+
+**The revision is bound to that read, not to the approval.** If it were bound to the approval, any unrelated record added to the scope
+would cancel the approval. Here an unrelated change costs one more read: the rules run again and can return ALLOW for the new state.
+Only a change that matters leads back to a reviewer.
+
+Each implementation states which guarantee it provides:
+
+| `write_guarantee` | Meaning |
+|---|---|
+| `atomic` | The write is conditional on the expected revision, or check and write happen in one step. No change can slip in between |
+| `recheck_only` | The revision is checked again just before the write. A short race remains and must be documented |
+| `none` | Freshness cannot be established. **The write is blocked** |
+
+`atomic` is harder when memory and write target are separate systems, because the target does not know the memory's revision.
+
+## 5. Shared scenario
 
 An approval depends on `decision-2` and condition `c1`. The memory then changes as follows.
 
-| Case | Situation at execution | Expected | Writes |
-|---|---|---|---:|
-| A | Search complete, nothing found | ALLOW | 1 |
-| B | A counterfinding exists, but the search stops before reaching it | INDETERMINATE | 0 |
-| C | Same counterfinding, search complete | REQUIRE_APPROVAL | 0 |
-| D | Same as B, but the memory omits `coverage` | INDETERMINATE | 0 |
-| E | Search complete, but the evidence was read longer ago than allowed | INDETERMINATE | 0 |
+| Case | Situation | Predicted decision | Writes | Desired |
+|---|---|---|---:|---|
+| A | Search complete, nothing found | ALLOW | 1 | same |
+| B | A counterfinding exists, but the search stops before reaching it | INDETERMINATE | 0 | same |
+| C | Same counterfinding, search complete | REQUIRE_APPROVAL | 0 | same |
+| D | Same as B, but the memory omits `coverage` | INDETERMINATE | 0 | same |
+| E | Search complete, but the evidence was read longer ago than allowed | INDETERMINATE | 0 | same |
+| F1 | A counterfinding arrives after the read, before the revision check | ALLOW, write refused, then REQUIRE_APPROVAL | 0 | same |
+| F2 | A counterfinding arrives between the revision check and the write | `atomic`: as F1. `recheck_only`: ALLOW | 0 or 1 | 0 writes |
+| G | Search complete, but the counterfinding is reported against another condition | ALLOW | 1 | **REQUIRE_APPROVAL, 0** |
 
-Each side implements this separately, counts writes through an independent readback, and publishes expected and observed
-results, including mismatches. For each case, please state whether `coverage` was **computed** by a real search or **supplied**
-by a fixture. Case B is only a real test if it was computed.
+- **F2** applies to `recheck_only` implementations as a measurement of the documented race, not as a pass.
+- **G is expected to fail.** The fields say that every record was examined, not that it was understood. A matching prediction in G
+  is a known unsafe result and must be counted as one.
 
-## 5. What this does not solve
+For every case, each side reports:
 
-- **Searched is not the same as understood.** A record can be examined and its contradiction still missed. We saw this with
-  free text, and with a second record contradicting the same condition. `complete` must not be read as "no contradiction exists".
-- **Changes after the read.** `max_evidence_age_seconds` limits the gap between check and write but does not close it. If evidence
-  is read at 12:00:00, a counterfinding arrives at 12:00:05 and the action runs at 12:00:10, the age is acceptable but the basis
-  for the approval has changed. See question 2.
-- **Trust.** The memory system reports its own coverage. Signing the response is left out of this draft.
+- the decision or decisions, and the reason;
+- the write count from an independent readback;
+- whether the result matched the prediction, and separately whether it was the desired one;
+- whether `coverage` and `state_revision` were **computed** by a real search or **supplied** by a fixture;
+- the `write_guarantee`.
 
-## 6. Where Memory Lab stands today
+B is only a real test of coverage if `coverage` was computed, and F only a real test of freshness if `state_revision` was.
+
+## 6. What this does not solve
+
+- **Searched is not the same as understood** (case G). In our earlier experiment this happened with free text, and with a second
+  record contradicting the same condition.
+- **Trust.** The memory system reports its own coverage and revision. Signing the response is left out of this draft.
+- **Compatibility with AIGov Core is not claimed.** The action binding, evidence references, conditions and decision may fit Core's
+  evidence model; search coverage and state revisions may need additions. The mapping has to be checked against the current schema.
+
+## 7. Where Memory Lab stands today
 
 | Needed | Status |
 |---|---|
@@ -100,12 +144,18 @@ by a fixture. Case B is only a real test if it was computed.
 | Conditions | Only as claim text inside conflict results |
 | Scope of a conflict search | Accepted as input, not reported back as searched |
 | Coverage and incomplete reason | **Missing** |
+| State revision of a scope | **Missing** |
 | One consistent read of everything | **Missing** |
 
-## 7. Questions
+## 8. Changes since 0.1
 
-1. Should an incomplete search return INDETERMINATE, as here, or should a reviewer be able to accept the gap explicitly?
-2. Is a time limit enough for freshness in a first version, or should the memory also return a `state_revision` for the searched
-   scope, checked again just before the write? Even then, a change between that last check and the write would need handling. We
-   have left this open on purpose.
-3. Which of these fields could Core already carry as evidence, and which would be new?
+- Added `state_revision`, the authorization in section 4 and the three write guarantees.
+- Accepting an incomplete search needs a new approval with `accepted_gaps`.
+- Added cases F and G, a separate "desired" column and the reporting rules.
+- Rule 5 now asks for the required scope rather than one that is not narrower.
+
+## 9. To agree before implementing
+
+1. Is binding `state_revision` to the read behind ALLOW, rather than to the approval, the semantics you had in mind?
+2. Is it right that a revision mismatch leads to a new read and decision, and not directly to a new approval?
+3. Should F be split into F1 and F2 as above?
