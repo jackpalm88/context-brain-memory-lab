@@ -1,8 +1,8 @@
 """EXPERIMENT STAND-IN for an authorization gate.
 
-This is not part of OpenCB and not part of AIGov Core. OpenCB has no
-authorization gate: it reports state and conflict candidates and never decides
-whether an action may run. Everything named ``x_experiment_*`` was added by this
+This is not part of OpenCB and not part of AIGov Core. Memory Lab controls access
+to its own API, but it does not authorize actions in external systems; that
+decision is made only here, for a synthetic action. Everything named ``x_experiment_*`` was added by this
 experiment and does not exist in OpenCB.
 
 The gate reads OpenCB only through its public HTTP API, with a reader-role key.

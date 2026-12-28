@@ -3,6 +3,15 @@
 **Status:** draft for external review. Synthetic data, one machine, no production system.
 **Memory Lab base:** `d3de5b6`, unmodified.
 
+| Measure | Result |
+|---|---|
+| Predicted outcomes matched (what we wrote down before the run) | 17/17 |
+| Desired outcomes achieved (what a gate should have decided) | **13/17** |
+
+By group, desired outcomes were 5/5 for the matrix, 5/5 for the controls and 3/7 for the probes. Of the four misses, one asked for
+approval needlessly (P2) and three allowed a write that should have been stopped (P4, P6, P7).
+These are the final run's numbers. In the first run, 15 of 16 predictions matched; see section 5.
+
 ## 1. Question and short answer
 
 An approval rests on a memory record. If every later record cancels it, work stops; if none does, stale decisions run.
@@ -25,8 +34,9 @@ and we found four situations where that fails (section 4).
 | Approval, its conditions, the allow/deny decision | **Experiment stand-in** (`standin_gate.py`) |
 | Write target and readback | Experiment (SQLite; readback is a separate read-only process) |
 
-OpenCB has no authorization gate. It reports state and conflict candidates and does not decide what may run. AIGov Core
-was not run, and none of its code was used.
+Memory Lab does control access to its own API (keys, roles, permissions). It does not authorize actions in external systems. Here
+that decision, for a synthetic action, is made only by the experiment's stand-in gate. AIGov Core was not run, and none of its code
+was used.
 
 Fields added by the experiment, which **do not exist in OpenCB**: `x_experiment_approval_id`,
 `x_experiment_action_sha256`, `x_experiment_approved_record` (including `observed_revision_sha256`),
@@ -83,7 +93,8 @@ P4, P6 and P7 are the unsafe direction: none of the four rules catches them. Lik
 - **P4.** Conflict detection reads line markers. Prose is not interpreted.
 - **P6.** For each claim the detector keeps one record per side. A second opposing record does not appear separately.
 - **P7.** Conflict search looks at a bounded number of the newest rows (at most 500), and the response does not say that older
-  rows were left out. "No conflicts" can therefore mean "none in the window".
+  rows were left out. "No conflicts" can therefore mean "none in the window". The stand-in could not tell the two apart, so it
+  returned ALLOW rather than INDETERMINATE.
 
 Two further points for anyone building on conflict candidates:
 
@@ -129,12 +140,12 @@ One group both designed and ran this experiment, and the synthetic texts were wr
 
 ## 8. Reproduction
 
-See [README.md](README.md). Final results were identical across two consecutive runs. An earlier pair, one with a temporary
-cluster and one with an existing server, also matched each other. Environment: PostgreSQL 16.15, pgvector 0.8.7, Python 3.12,
+See [README.md](README.md). The results were identical across repeated runs, with a temporary cluster and with an
+existing server. Environment: PostgreSQL 16.15, pgvector 0.8.7, Python 3.12,
 Linux x86-64. That PostgreSQL build has no `pgcrypto`, so the runner skipped its `CREATE EXTENSION` line; no migration calls
 a pgcrypto-only function. The existing test suite still passes with the experiment present (1819 passed, 133 skipped; the
 skips include tests that need a separate database).
-The `docker` command in the README was not run on this machine.
+The `docker` variant in the README is **untested**.
 
 ## 9. Questions for the reviewer
 
