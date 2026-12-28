@@ -200,7 +200,7 @@ contains content about:
 ## 5. MCP alternative
 
 If your client supports MCP (Claude Code, Claude Desktop, Hermes Agent, etc.),
-connect to the MCP server instead of these REST actions. All 34 MCP tools are
+connect to the MCP server instead of these REST actions. All 36 MCP tools are
 available with identical semantics to the REST surface, in one connection —
 no 30-tool split needed, since MCP has no such platform limit.
 

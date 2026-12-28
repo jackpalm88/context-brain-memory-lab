@@ -246,8 +246,8 @@ def test_mcp_client_update_node_metadata_path():
     }
 
 
-def test_update_node_metadata_tool_registered_and_counted():
+def test_update_node_metadata_tool_registered(manifest_tool_names):
     assert APPROVED_TOOLS["update_node_metadata"]
-    assert len(APPROVED_TOOLS) == 34  # 32 parity + CF-003 anchors + CF-002 decisions-by-content
+    assert set(APPROVED_TOOLS) == manifest_tool_names
     server_source = Path("memory_lab/mcp/server.py").read_text()
     assert "APPROVED_TOOLS[\"update_node_metadata\"]" in server_source

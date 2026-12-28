@@ -1,6 +1,6 @@
 """Unit tests — FV-FIX-4 MCP tool ergonomics.
 
-1. All 32 approved MCP tools carry useful descriptions (docstrings), and the
+1. All approved MCP tools carry useful descriptions (docstrings), and the
    FastMCP server actually exposes them via tools/list.
 2. query_memory can request the provider-backed ask mode
    (enable_provider_synthesis) and stays wire-compatible when it does not.
@@ -22,11 +22,11 @@ _MIN_DESCRIPTION_LEN = 40
 
 
 # ---------------------------------------------------------------------------
-# 32/32 descriptions
+# Descriptions for every approved tool
 # ---------------------------------------------------------------------------
 
-def test_all_approved_tools_have_useful_docstrings():
-    assert len(APPROVED_TOOLS) == 34  # 32 parity + CF-003 anchors + CF-002 decisions-by-content
+def test_all_approved_tools_have_useful_docstrings(manifest_tool_names):
+    assert set(APPROVED_TOOLS) == manifest_tool_names
     missing = {
         name
         for name, fn in APPROVED_TOOLS.items()
@@ -35,11 +35,11 @@ def test_all_approved_tools_have_useful_docstrings():
     assert not missing, f"tools without a useful description: {sorted(missing)}"
 
 
-def test_fastmcp_server_exposes_all_descriptions():
+def test_fastmcp_server_exposes_all_descriptions(manifest_tool_names):
     from memory_lab.mcp.server import server
 
     tools = asyncio.run(server.list_tools())
-    assert len(tools) == 34  # 32 parity + CF-003 anchors + CF-002 decisions-by-content
+    assert sorted(t.name for t in tools) == sorted(manifest_tool_names)
     empty = [t.name for t in tools if len((t.description or "").strip()) < _MIN_DESCRIPTION_LEN]
     assert not empty, f"registered tools with empty/short description: {empty}"
 

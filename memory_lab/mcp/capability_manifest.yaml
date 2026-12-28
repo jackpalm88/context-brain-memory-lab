@@ -178,7 +178,7 @@ tools:
     avoid_when: "You only have free text and no scope — search first; or you need history (this reads active anchors only, not the superseded chain)."
     determinism: deterministic
     required_inputs: [scope]
-    optional_inputs: [memory_type]
+    optional_inputs: [memory_type, state_identity]
     output_kind: record_list
     response_shape:
       kind: keyed_list
@@ -189,7 +189,28 @@ tools:
     suggested_followups:
       - tool: memory_lab_content_get
         when: "the full body or tier/score fields of the current item are needed"
-    failure: "422 on empty scope or unknown memory_type. count=0 means no active anchor exists for that (normalized) scope — an unclaimed scope, not an error."
+    failure: "422 on empty scope or unknown memory_type. count=0 means no active anchor matches the normalized scope and supplied filters."
+
+  - name: trusted_promote_current_state
+    role: govern
+    routing: discouraged
+    answers:
+      - "How can an authorized operator promote a new value for a tracked fact?"
+    use_when: "Only for an explicitly authorized promotion by an allowed role with current_state.promote and a known state_identity."
+    avoid_when: "For ordinary notes, lookups or inferred identities. A matching topic alone cannot authorize replacement."
+    determinism: deterministic_core
+    required_inputs: [content, memory_type, state_identity]
+    optional_inputs: [scope_hint, quick_summary]
+    output_kind: record
+    response_shape:
+      kind: record
+      context_keys: [workspace_id, memory_type, state_identity, current_anchor, supersession_chain, readback]
+    key_signals: [persisted, trusted_current_state_promotion, previous_content_id, current_anchor]
+    suggested_followups:
+      - tool: list_current_state_anchors
+        when: "Check the resulting state using the scope, type and identity in readback.anchors_query."
+    failure: "403 for missing permission or a disallowed role. Invalid or missing required inputs can return 422."
+    honest_contract: "Changes current state only within the given workspace, memory type and state identity. It grants no authority to execute external actions."
 
   - name: update_node_metadata
     role: read

@@ -142,8 +142,8 @@ def test_tool_classify_content_node_forwards_deterministically(monkeypatch):
     assert result["node_type"] == "task"
 
 
-def test_classify_content_node_registered_and_count_is_32():
+def test_classify_content_node_registered(manifest_tool_names):
     assert APPROVED_TOOLS["classify_content_node"]
-    assert len(APPROVED_TOOLS) == 34  # 32 parity + CF-003 anchors + CF-002 decisions-by-content
+    assert set(APPROVED_TOOLS) == manifest_tool_names
     server_source = Path("memory_lab/mcp/server.py").read_text()
     assert "APPROVED_TOOLS[\"classify_content_node\"]" in server_source

@@ -113,7 +113,7 @@ something to retrieve out of the box.
 ## 6b. Connect an AI client
 
 - **MCP** (Claude Code, Claude Desktop, any MCP-capable agent): see
-  [docs/MCP.md](MCP.md) — all 34 tools over stdio or streamable-http.
+  [docs/MCP.md](MCP.md) — all 36 tools over stdio or streamable-http.
 - **GPT Actions / OpenAPI clients**: see [docs/GPT_ACTIONS.md](GPT_ACTIONS.md)
   — curated read/answer schema plus the full REST schema.
 - **API keys** for network-exposed deployments: `bash scripts/create_api_key.sh`

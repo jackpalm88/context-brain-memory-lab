@@ -24,7 +24,7 @@ info:
 
     **Base URL:** configure per deployment (see `docs/GPT_ACTIONS.md`).
 
-    **MCP alternative:** all 34 tools are available with identical semantics
+    **MCP alternative:** all 36 tools are available with identical semantics
     over MCP streamable-http — a separate server process, where workspace IS
     resolved from the token (see `docs/MCP.md`).
   version: "1.0.0"

@@ -8,14 +8,15 @@ What is tested (pure import/build smoke, no live DB, no live server):
   S2 — memory_lab.mcp.http_auth imports cleanly; key classes/functions present
   S3 — memory_lab.mcp.http_server imports cleanly in dev/none-auth mode
   S4 — build_asgi_app() returns a wrapping MCPBearerAuthMiddleware instance
-  S5 — http_server._server has all 32 tools registered (same count as server.py)
-  S6 — stdio server (server.py) imports cleanly and its tool count is unchanged
+  S5 — HTTP lists exactly the tools in the capability manifest
+  S6 — stdio exposes the same tools and remains independent of HTTP
 
 No live HTTP. No ephemeral DB. No external network.
 pytest.mark.smoke.
 """
 from __future__ import annotations
 
+import asyncio
 import importlib
 import os
 from unittest.mock import patch
@@ -82,32 +83,35 @@ def test_s4_build_asgi_app_returns_middleware():
         assert built.auth_mode == "none"
 
 
-# ─── S5: http_server has all 32 tools ────────────────────────────────────────
-
-
-def test_s5_http_server_32_tools():
+def test_s5_http_server_tools(manifest_tool_names):
     with patch.dict(os.environ, _DEV_ENV, clear=False):
         import memory_lab.mcp.http_server as hs
         importlib.reload(hs)
-
-        # FastMCP stores tools in ._tool_manager._tools dict
-        tool_mgr = hs._server._tool_manager
-        tools = tool_mgr._tools
-        assert len(tools) == 34, f"Expected 34 tools on HTTP server, got {len(tools)}: {sorted(tools)}"
+        tools = asyncio.run(hs._server.list_tools())
+        assert sorted(t.name for t in tools) == sorted(manifest_tool_names)
 
 
-# ─── S6: stdio server unchanged ──────────────────────────────────────────────
-
-
-def test_s6_stdio_server_unchanged():
+def test_s6_stdio_server_unchanged(manifest_tool_names):
     import memory_lab.mcp.server as stdio_server
     importlib.reload(stdio_server)
 
-    tool_mgr = stdio_server.server._tool_manager
-    tools = tool_mgr._tools
-    assert len(tools) == 34, f"Expected 34 tools on stdio server, got {len(tools)}"
+    tools = asyncio.run(stdio_server.server.list_tools())
+    assert sorted(t.name for t in tools) == sorted(manifest_tool_names)
     # server.py must not import http_server — transport isolation
     import inspect
     src = inspect.getsource(stdio_server)
     assert "http_server" not in src
     assert "streamable_http_app" not in src
+
+
+def test_stdio_and_http_publish_identical_tool_contracts():
+    from memory_lab.mcp.server import server
+
+    with patch.dict(os.environ, _DEV_ENV, clear=False):
+        import memory_lab.mcp.http_server as hs
+
+        http = asyncio.run(hs._server.list_tools())
+        stdio = asyncio.run(server.list_tools())
+        assert {t.name: t.model_dump() for t in http} == {
+            t.name: t.model_dump() for t in stdio
+        }

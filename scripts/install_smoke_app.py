@@ -15,7 +15,7 @@ Smoke checks:
   SM-5  Content get → content_id echoed, workspace-scoped
   SM-6  query_memory → answer + six signals
   SM-7  retrieval_search → list, deterministic, no DB required
-  SM-8  MCP tool registry → APPROVED_TOOLS has 34 entries, all callable
+  SM-8  MCP registry matches the capability manifest and all tools are callable
   SM-9  Cross-workspace isolation (WS_A content invisible from WS_B)
   SM-10 Governance tier routing: discard→no persist, persistent→persist
   SM-11 save_and_link_to_hub → linked=True, hub_id present
@@ -25,9 +25,14 @@ Exits 0 on all-pass, 1 on any failure. Prints PASS / FAIL per check.
 from __future__ import annotations
 
 import hashlib
+import os
 import sys
 import uuid
+from importlib.resources import files
 from typing import Any, Dict, Optional
+from unittest.mock import patch
+
+import yaml
 
 # ── PYTHONPATH sanity ──────────────────────────────────────────────────────────
 try:
@@ -60,7 +65,6 @@ PERMS = [
     "hubs.create", "hubs.read", "hubs.link",
     "retrieval.search",
 ]
-EXPECTED_TOOL_COUNT = 34
 
 # ── results accumulator ────────────────────────────────────────────────────────
 _checks: list[tuple[str, bool, str]] = []
@@ -88,11 +92,11 @@ class _FakeMemory:
     def reset(cls) -> None:
         cls._store = {}; cls._idx = {}; cls._chunks = {}
 
-    def __init__(self, _db: str) -> None:
+    def __init__(self, _db: str, embedding_backend=None) -> None:
         pass
 
     def create_content_minimal(self, content=None, workspace_id=None,
-                                workspace_source="header", created_by_subject=SUBJECT):
+                                workspace_source="header", created_by_subject=SUBJECT, scope_hint=None):
         ws, text, h = workspace_id or "", content or "", _hash(content or "")
         existing = self.__class__._idx.get(ws, {}).get(h)
         if existing:
@@ -387,9 +391,15 @@ def run_smoke() -> bool:
         check("SM-3..SM-11  (hermetic client build failed)", False, str(exc))
         return False
 
-    # SM-3: health
-    r = mcp_tools.memory_lab_health()
-    ok = r.get("status") == "ok"
+    # Exercise the actual readiness route without contacting an ambient database.
+    with (
+        patch.dict(os.environ, {"DATABASE_URL": "postgresql://smoke/hermetic"}),
+        patch("memory_lab.api.routers.health.psycopg2.connect") as connect,
+    ):
+        cursor = connect.return_value.cursor.return_value.__enter__.return_value
+        cursor.fetchone.return_value = (1,)
+        r = mcp_tools.memory_lab_health()
+    ok = r.get("status") == "ok" and cursor.execute.call_count == 1
     check("SM-3  /health → {status: ok}", ok, "" if ok else str(r))
     if not ok:
         all_ok = False
@@ -434,11 +444,17 @@ def run_smoke() -> bool:
 
     # SM-8: MCP tool registry
     from memory_lab.mcp.tools import APPROVED_TOOLS
-    count = len(APPROVED_TOOLS)
-    all_callable = all(callable(fn) for fn in APPROVED_TOOLS.values())
-    ok = (count == EXPECTED_TOOL_COUNT) and all_callable
-    check(f"SM-8  MCP APPROVED_TOOLS = {count}/{EXPECTED_TOOL_COUNT}, all callable",
-          ok, "" if ok else f"count={count} all_callable={all_callable}")
+    manifest = files("memory_lab.mcp").joinpath("capability_manifest.yaml")
+    entries = yaml.safe_load(manifest.read_text(encoding="utf-8"))["tools"]
+    names = [entry["name"] for entry in entries]
+    expected = set(names)
+    missing = sorted(expected - APPROVED_TOOLS.keys())
+    extra = sorted(APPROVED_TOOLS.keys() - expected)
+    invalid = sorted(name for name, fn in APPROVED_TOOLS.items() if not callable(fn))
+    ok = bool(names) and len(names) == len(expected) and not (missing or extra or invalid)
+    check(f"SM-8  MCP registry matches manifest ({len(names)} tools, all callable)",
+          ok, f"missing={missing} unexpected={extra} non_callable={invalid} "
+              f"entries={len(names)} unique={len(expected)}")
     if not ok:
         all_ok = False
 

@@ -51,3 +51,17 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "provider_optional: passes without API key (exercises fallback path)")
     config.addinivalue_line("markers", "skipped_without_env: skips if required env var absent")
     config.addinivalue_line("markers", "public_safe: no private data, safe to publish")
+
+
+@pytest.fixture(scope="session")
+def manifest_tool_names():
+    """Independent expected inventory shared by registry and transport tests."""
+    from importlib.resources import files
+
+    import yaml
+
+    manifest = files("memory_lab.mcp").joinpath("capability_manifest.yaml")
+    entries = yaml.safe_load(manifest.read_text(encoding="utf-8"))["tools"]
+    names = frozenset(entry["name"] for entry in entries)
+    assert names and len(names) == len(entries), "empty or duplicate MCP manifest entries"
+    return names

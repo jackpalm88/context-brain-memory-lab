@@ -298,7 +298,7 @@ class TestOP3ConfigEnvPrecedence:
 # OP-4 — Migration structure idempotence (hermetic file-level checks)
 # ---------------------------------------------------------------------------
 
-MIGRATIONS_DIR = pathlib.Path("/opt/cbml/migrations")
+MIGRATIONS_DIR = pathlib.Path(__file__).resolve().parents[2] / "migrations"
 
 
 class TestOP4MigrationStructure:

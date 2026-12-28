@@ -1,6 +1,6 @@
 # MCP Setup — Context Brain Memory Lab
 
-OpenCB exposes **34 MCP tools** (save, retrieval, grounded ask, hubs, graph,
+OpenCB exposes **36 MCP tools** (save, retrieval, grounded ask, hubs, graph,
 decisions, current-state anchors) with the same semantics as the REST API.
 Two transports are available:
 
@@ -59,6 +59,12 @@ Any MCP-capable client: point it at `http://127.0.0.1:8765/mcp`
 - Save: `save_and_link_to_hub` or `memory_lab_content_create_id` (saves are
   governed — substantive content passes the quality floor, one-line throwaway
   notes are discarded with `persisted: false`).
+- Check the current record with `list_current_state_anchors` using a scope and,
+  when known, a memory type and state identity. Use `get_canonical_body_verified`
+  to check the stored body against its hash and an optional expected version.
+- Only a caller with `current_state.promote` and an allowed role can use
+  `trusted_promote_current_state` to replace a tracked fact. A read grants
+  no permission to promote it.
 - Decisions: `create_decision_memory` (requires `title` + `decision_reason`),
   `explain_decision`, `get_decision_lineage`, `list_decisions_for_content`.
 
