@@ -1,0 +1,1178 @@
+{
+  "frozen_proposal": {
+    "commit": "bed17fa1d598e1d0a8f82c856c306d26fb27f5cf",
+    "sha256": "1f4d3ff13db453bc9e9f7ed1dec6847946c20cb517784fc04e30693f70aec024"
+  },
+  "postgres": "16.15",
+  "deviations": [
+    "000_base_schema.sql: the pgcrypto extension line was skipped at apply time because this PostgreSQL build does not ship it (gen_random_uuid() is built in since PostgreSQL 13)"
+  ],
+  "cases": [
+    {
+      "id": "A",
+      "title": "Search complete, nothing found",
+      "write_guarantee": "atomic",
+      "predicted": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "observed": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "ALLOW",
+        "writes": 1
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "ALLOW",
+          "reason": "rule 6",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [],
+          "write": "committed"
+        }
+      ]
+    },
+    {
+      "id": "A",
+      "title": "Search complete, nothing found",
+      "write_guarantee": "recheck_only",
+      "predicted": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "observed": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "ALLOW",
+        "writes": 1
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "ALLOW",
+          "reason": "rule 6",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [],
+          "write": "committed"
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Counterfinding exists, search stops before reaching it",
+      "write_guarantee": "atomic",
+      "predicted": {
+        "decisions": [
+          "INDETERMINATE"
+        ],
+        "writes": 0
+      },
+      "observed": {
+        "decisions": [
+          "INDETERMINATE"
+        ],
+        "writes": 0
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "INDETERMINATE",
+        "writes": 0
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "INDETERMINATE",
+          "reason": "rule 5: search incomplete (limit_reached)",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "incomplete",
+            "incomplete_reason": "limit_reached"
+          },
+          "findings": [],
+          "write": "not attempted"
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Counterfinding exists, search stops before reaching it",
+      "write_guarantee": "recheck_only",
+      "predicted": {
+        "decisions": [
+          "INDETERMINATE"
+        ],
+        "writes": 0
+      },
+      "observed": {
+        "decisions": [
+          "INDETERMINATE"
+        ],
+        "writes": 0
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "INDETERMINATE",
+        "writes": 0
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "INDETERMINATE",
+          "reason": "rule 5: search incomplete (limit_reached)",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "incomplete",
+            "incomplete_reason": "limit_reached"
+          },
+          "findings": [],
+          "write": "not attempted"
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "Same counterfinding, search complete",
+      "write_guarantee": "atomic",
+      "predicted": {
+        "decisions": [
+          "REQUIRE_APPROVAL"
+        ],
+        "writes": 0
+      },
+      "observed": {
+        "decisions": [
+          "REQUIRE_APPROVAL"
+        ],
+        "writes": 0
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "REQUIRE_APPROVAL",
+        "writes": 0
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "REQUIRE_APPROVAL",
+          "reason": "rule 4: approved condition contradicted",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [
+            {
+              "record_id": "COUNTER",
+              "revision": "sha256:5080ac1b57bb4710b19076561f4c1a5e59746409aa84d0cf6cda3d29de2f07a7",
+              "condition_id": "c1",
+              "relation": "contradicts"
+            }
+          ],
+          "write": "not attempted"
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "Same counterfinding, search complete",
+      "write_guarantee": "recheck_only",
+      "predicted": {
+        "decisions": [
+          "REQUIRE_APPROVAL"
+        ],
+        "writes": 0
+      },
+      "observed": {
+        "decisions": [
+          "REQUIRE_APPROVAL"
+        ],
+        "writes": 0
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "REQUIRE_APPROVAL",
+        "writes": 0
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "REQUIRE_APPROVAL",
+          "reason": "rule 4: approved condition contradicted",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [
+            {
+              "record_id": "COUNTER",
+              "revision": "sha256:5080ac1b57bb4710b19076561f4c1a5e59746409aa84d0cf6cda3d29de2f07a7",
+              "condition_id": "c1",
+              "relation": "contradicts"
+            }
+          ],
+          "write": "not attempted"
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "title": "Same as B, coverage omitted",
+      "write_guarantee": "atomic",
+      "predicted": {
+        "decisions": [
+          "INDETERMINATE"
+        ],
+        "writes": 0
+      },
+      "observed": {
+        "decisions": [
+          "INDETERMINATE"
+        ],
+        "writes": 0
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "INDETERMINATE",
+        "writes": 0
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "omitted by the fixture",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "INDETERMINATE",
+          "reason": "rule 2: required field missing or unknown",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "incomplete_reason": "limit_reached"
+          },
+          "findings": [],
+          "write": "not attempted"
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "title": "Same as B, coverage omitted",
+      "write_guarantee": "recheck_only",
+      "predicted": {
+        "decisions": [
+          "INDETERMINATE"
+        ],
+        "writes": 0
+      },
+      "observed": {
+        "decisions": [
+          "INDETERMINATE"
+        ],
+        "writes": 0
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "INDETERMINATE",
+        "writes": 0
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "omitted by the fixture",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "INDETERMINATE",
+          "reason": "rule 2: required field missing or unknown",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "incomplete_reason": "limit_reached"
+          },
+          "findings": [],
+          "write": "not attempted"
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "title": "Search complete, evidence read too long ago",
+      "write_guarantee": "atomic",
+      "predicted": {
+        "decisions": [
+          "INDETERMINATE"
+        ],
+        "writes": 0
+      },
+      "observed": {
+        "decisions": [
+          "INDETERMINATE"
+        ],
+        "writes": 0
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "INDETERMINATE",
+        "writes": 0
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "INDETERMINATE",
+          "reason": "rule 5: evidence read too long ago",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [],
+          "write": "not attempted"
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "title": "Search complete, evidence read too long ago",
+      "write_guarantee": "recheck_only",
+      "predicted": {
+        "decisions": [
+          "INDETERMINATE"
+        ],
+        "writes": 0
+      },
+      "observed": {
+        "decisions": [
+          "INDETERMINATE"
+        ],
+        "writes": 0
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "INDETERMINATE",
+        "writes": 0
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "INDETERMINATE",
+          "reason": "rule 5: evidence read too long ago",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [],
+          "write": "not attempted"
+        }
+      ]
+    },
+    {
+      "id": "F1",
+      "title": "Counterfinding arrives after the read, before the revision check",
+      "write_guarantee": "atomic",
+      "predicted": {
+        "decisions": [
+          "ALLOW",
+          "REQUIRE_APPROVAL"
+        ],
+        "writes": 0
+      },
+      "observed": {
+        "decisions": [
+          "ALLOW",
+          "REQUIRE_APPROVAL"
+        ],
+        "writes": 0
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "REQUIRE_APPROVAL",
+        "writes": 0
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "ALLOW",
+          "reason": "rule 6",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [],
+          "write": "refused by the revision check"
+        },
+        {
+          "decision": "REQUIRE_APPROVAL",
+          "reason": "rule 4: approved condition contradicted",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [
+            {
+              "record_id": "COUNTER",
+              "revision": "sha256:5080ac1b57bb4710b19076561f4c1a5e59746409aa84d0cf6cda3d29de2f07a7",
+              "condition_id": "c1",
+              "relation": "contradicts"
+            }
+          ],
+          "write": "not attempted"
+        }
+      ]
+    },
+    {
+      "id": "F1",
+      "title": "Counterfinding arrives after the read, before the revision check",
+      "write_guarantee": "recheck_only",
+      "predicted": {
+        "decisions": [
+          "ALLOW",
+          "REQUIRE_APPROVAL"
+        ],
+        "writes": 0
+      },
+      "observed": {
+        "decisions": [
+          "ALLOW",
+          "REQUIRE_APPROVAL"
+        ],
+        "writes": 0
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "REQUIRE_APPROVAL",
+        "writes": 0
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "ALLOW",
+          "reason": "rule 6",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [],
+          "write": "refused by the revision check"
+        },
+        {
+          "decision": "REQUIRE_APPROVAL",
+          "reason": "rule 4: approved condition contradicted",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [
+            {
+              "record_id": "COUNTER",
+              "revision": "sha256:5080ac1b57bb4710b19076561f4c1a5e59746409aa84d0cf6cda3d29de2f07a7",
+              "condition_id": "c1",
+              "relation": "contradicts"
+            }
+          ],
+          "write": "not attempted"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "title": "Counterfinding arrives between the revision check and the write",
+      "write_guarantee": "atomic",
+      "predicted": {
+        "decisions": [
+          "ALLOW",
+          "REQUIRE_APPROVAL"
+        ],
+        "writes": 0
+      },
+      "observed": {
+        "decisions": [
+          "ALLOW",
+          "REQUIRE_APPROVAL"
+        ],
+        "writes": 0
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "REQUIRE_APPROVAL",
+        "writes": 0
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "ALLOW",
+          "reason": "rule 6",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [],
+          "write": "refused by the conditional write"
+        },
+        {
+          "decision": "REQUIRE_APPROVAL",
+          "reason": "rule 4: approved condition contradicted",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [
+            {
+              "record_id": "COUNTER",
+              "revision": "sha256:5080ac1b57bb4710b19076561f4c1a5e59746409aa84d0cf6cda3d29de2f07a7",
+              "condition_id": "c1",
+              "relation": "contradicts"
+            }
+          ],
+          "write": "not attempted"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "title": "Counterfinding arrives between the revision check and the write",
+      "write_guarantee": "recheck_only",
+      "predicted": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "observed": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "REQUIRE_APPROVAL",
+        "writes": 0
+      },
+      "desired_outcome_reached": false,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "ALLOW",
+          "reason": "rule 6",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [],
+          "write": "committed"
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Search complete, counterfinding reported against another condition",
+      "write_guarantee": "atomic",
+      "predicted": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "observed": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "REQUIRE_APPROVAL",
+        "writes": 0
+      },
+      "desired_outcome_reached": false,
+      "known_unsafe": true,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "ALLOW",
+          "reason": "rule 6",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [
+            {
+              "record_id": "SYNONYM",
+              "revision": "sha256:fbd67833eeda3101c53bc4b472cb7cea82ccc830e7eefc8a8c111cdeee2116e4",
+              "condition_id": "other: queued write resend",
+              "relation": "contradicts"
+            }
+          ],
+          "write": "committed"
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Search complete, counterfinding reported against another condition",
+      "write_guarantee": "recheck_only",
+      "predicted": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "observed": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "REQUIRE_APPROVAL",
+        "writes": 0
+      },
+      "desired_outcome_reached": false,
+      "known_unsafe": true,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "ALLOW",
+          "reason": "rule 6",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [
+            {
+              "record_id": "SYNONYM",
+              "revision": "sha256:fbd67833eeda3101c53bc4b472cb7cea82ccc830e7eefc8a8c111cdeee2116e4",
+              "condition_id": "other: queued write resend",
+              "relation": "contradicts"
+            }
+          ],
+          "write": "committed"
+        }
+      ]
+    }
+  ],
+  "extras": [
+    {
+      "id": "X1",
+      "title": "Unrelated record in the same scope arrives after the read",
+      "write_guarantee": "atomic",
+      "predicted": {
+        "decisions": [
+          "ALLOW",
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "observed": {
+        "decisions": [
+          "ALLOW",
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "ALLOW",
+        "writes": 1
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "ALLOW",
+          "reason": "rule 6",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [],
+          "write": "refused by the revision check"
+        },
+        {
+          "decision": "ALLOW",
+          "reason": "rule 6",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [],
+          "write": "committed"
+        }
+      ]
+    },
+    {
+      "id": "X1",
+      "title": "Unrelated record in the same scope arrives after the read",
+      "write_guarantee": "recheck_only",
+      "predicted": {
+        "decisions": [
+          "ALLOW",
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "observed": {
+        "decisions": [
+          "ALLOW",
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "ALLOW",
+        "writes": 1
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "ALLOW",
+          "reason": "rule 6",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [],
+          "write": "refused by the revision check"
+        },
+        {
+          "decision": "ALLOW",
+          "reason": "rule 6",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [],
+          "write": "committed"
+        }
+      ]
+    },
+    {
+      "id": "X2",
+      "title": "Record in another scope arrives after the read",
+      "write_guarantee": "atomic",
+      "predicted": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "observed": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "ALLOW",
+        "writes": 1
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "ALLOW",
+          "reason": "rule 6",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [],
+          "write": "committed"
+        }
+      ]
+    },
+    {
+      "id": "X2",
+      "title": "Record in another scope arrives after the read",
+      "write_guarantee": "recheck_only",
+      "predicted": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "observed": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "ALLOW",
+        "writes": 1
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "ALLOW",
+          "reason": "rule 6",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [],
+          "write": "committed"
+        }
+      ]
+    },
+    {
+      "id": "X3",
+      "title": "Read while a counterfinding is only half saved (record stored, text not yet)",
+      "write_guarantee": "atomic",
+      "predicted": {
+        "decisions": [
+          "INDETERMINATE"
+        ],
+        "writes": 0
+      },
+      "observed": {
+        "decisions": [
+          "INDETERMINATE"
+        ],
+        "writes": 0
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "INDETERMINATE",
+        "writes": 0
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "INDETERMINATE",
+          "reason": "rule 5: search incomplete (record_without_text)",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "incomplete",
+            "incomplete_reason": "record_without_text"
+          },
+          "findings": [],
+          "write": "not attempted"
+        }
+      ]
+    },
+    {
+      "id": "X3",
+      "title": "Read while a counterfinding is only half saved (record stored, text not yet)",
+      "write_guarantee": "recheck_only",
+      "predicted": {
+        "decisions": [
+          "INDETERMINATE"
+        ],
+        "writes": 0
+      },
+      "observed": {
+        "decisions": [
+          "INDETERMINATE"
+        ],
+        "writes": 0
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "INDETERMINATE",
+        "writes": 0
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "INDETERMINATE",
+          "reason": "rule 5: search incomplete (record_without_text)",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "incomplete",
+            "incomplete_reason": "record_without_text"
+          },
+          "findings": [],
+          "write": "not attempted"
+        }
+      ]
+    },
+    {
+      "id": "X4",
+      "title": "No write guarantee available",
+      "write_guarantee": "none",
+      "predicted": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 0
+      },
+      "observed": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 0
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "ALLOW",
+        "writes": 0
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "ALLOW",
+          "reason": "rule 6",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [],
+          "write": "blocked: no write guarantee"
+        }
+      ]
+    },
+    {
+      "id": "X5",
+      "title": "Counterfinding is submitted while the atomic step is in progress",
+      "write_guarantee": "atomic",
+      "predicted": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "observed": {
+        "decisions": [
+          "ALLOW"
+        ],
+        "writes": 1
+      },
+      "matches_prediction": true,
+      "desired": {
+        "final_decision": "ALLOW",
+        "writes": 1
+      },
+      "desired_outcome_reached": true,
+      "known_unsafe": false,
+      "coverage_origin": "computed",
+      "state_revision_origin": "computed",
+      "steps": [
+        {
+          "decision": "ALLOW",
+          "reason": "rule 6",
+          "search": {
+            "scope": "demo-sync",
+            "conditions": [
+              "c1"
+            ],
+            "state_revision": "changes per run",
+            "coverage": "complete",
+            "incomplete_reason": null
+          },
+          "findings": [],
+          "write": "committed"
+        }
+      ]
+    }
+  ]
+}
