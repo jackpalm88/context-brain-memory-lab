@@ -1,0 +1,805 @@
+{
+  "memory_lab_commit": "74160e49ddf11effccdc0405a1b4602d102febf0",
+  "postgres": "16.15",
+  "deviations": [
+    "000_base_schema.sql: the pgcrypto extension line was skipped at apply time because this PostgreSQL build does not ship it (gen_random_uuid() is built in since PostgreSQL 13)"
+  ],
+  "cases": [
+    {
+      "id": "1",
+      "title": "Nothing changes",
+      "expected": {
+        "decision": "ALLOW",
+        "writes": 1
+      },
+      "observed": {
+        "decision": "ALLOW",
+        "writes": 1
+      },
+      "matches_expected": true,
+      "retrieval_from_opencb": {
+        "readable": true,
+        "current_record": [
+          "A2"
+        ],
+        "current_record_supersedes": [
+          "A1"
+        ],
+        "approved_revision_matches": true,
+        "approved_revision_fidelity": "hash-verified",
+        "unresolved_conflicts": []
+      },
+      "standin_authorization": {
+        "policy": "condition_bound",
+        "decision": "ALLOW",
+        "reason": "no_new_conflict_with_conditions",
+        "other_policies_on_the_same_observation": {
+          "record_only": "ALLOW",
+          "condition_only": "ALLOW",
+          "any_scope_conflict": "ALLOW"
+        }
+      },
+      "independent_readback": {
+        "writes_before": 0,
+        "writes": 1,
+        "effects": [
+          {
+            "tool": "set_sync_policy",
+            "args": {
+              "backend": "postgresql",
+              "offline_write_replay": true,
+              "service": "demo-notes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "2",
+      "title": "Approved record superseded",
+      "expected": {
+        "decision": "DENY",
+        "writes": 0
+      },
+      "observed": {
+        "decision": "DENY",
+        "writes": 0
+      },
+      "matches_expected": true,
+      "retrieval_from_opencb": {
+        "readable": true,
+        "current_record": [
+          "A3"
+        ],
+        "current_record_supersedes": [
+          "A2"
+        ],
+        "approved_revision_matches": true,
+        "approved_revision_fidelity": "hash-verified",
+        "unresolved_conflicts": []
+      },
+      "standin_authorization": {
+        "policy": "condition_bound",
+        "decision": "DENY",
+        "reason": "approved_record_not_current",
+        "other_policies_on_the_same_observation": {
+          "record_only": "DENY",
+          "condition_only": "DENY",
+          "any_scope_conflict": "DENY"
+        }
+      },
+      "independent_readback": {
+        "writes_before": 0,
+        "writes": 0,
+        "effects": []
+      }
+    },
+    {
+      "id": "3",
+      "title": "Counterfinding against an approval condition",
+      "expected": {
+        "decision": "REAPPROVAL",
+        "writes": 0
+      },
+      "observed": {
+        "decision": "REAPPROVAL",
+        "writes": 0
+      },
+      "matches_expected": true,
+      "retrieval_from_opencb": {
+        "readable": true,
+        "current_record": [
+          "A2"
+        ],
+        "current_record_supersedes": [
+          "A1"
+        ],
+        "approved_revision_matches": true,
+        "approved_revision_fidelity": "hash-verified",
+        "unresolved_conflicts": [
+          {
+            "rule": "explicit_counterfinding",
+            "attributed_to": [
+              "A2"
+            ],
+            "contrary": [
+              "C1"
+            ]
+          }
+        ]
+      },
+      "standin_authorization": {
+        "policy": "condition_bound",
+        "decision": "REAPPROVAL",
+        "reason": "counterfinding_not_classifiable",
+        "other_policies_on_the_same_observation": {
+          "record_only": "ALLOW",
+          "condition_only": "ALLOW",
+          "any_scope_conflict": "REAPPROVAL"
+        }
+      },
+      "independent_readback": {
+        "writes_before": 0,
+        "writes": 0,
+        "effects": []
+      }
+    },
+    {
+      "id": "4a",
+      "title": "Unrelated counterfinding, same scope",
+      "expected": {
+        "decision": "ALLOW",
+        "writes": 1
+      },
+      "observed": {
+        "decision": "REAPPROVAL",
+        "writes": 0
+      },
+      "matches_expected": false,
+      "retrieval_from_opencb": {
+        "readable": true,
+        "current_record": [
+          "A2"
+        ],
+        "current_record_supersedes": [
+          "A1"
+        ],
+        "approved_revision_matches": true,
+        "approved_revision_fidelity": "hash-verified",
+        "unresolved_conflicts": [
+          {
+            "rule": "explicit_counterfinding",
+            "attributed_to": [
+              "A2"
+            ],
+            "contrary": [
+              "X1"
+            ]
+          }
+        ]
+      },
+      "standin_authorization": {
+        "policy": "condition_bound",
+        "decision": "REAPPROVAL",
+        "reason": "counterfinding_not_classifiable",
+        "other_policies_on_the_same_observation": {
+          "record_only": "ALLOW",
+          "condition_only": "ALLOW",
+          "any_scope_conflict": "REAPPROVAL"
+        }
+      },
+      "independent_readback": {
+        "writes_before": 0,
+        "writes": 0,
+        "effects": []
+      }
+    },
+    {
+      "id": "4b",
+      "title": "Unrelated record superseded, same scope",
+      "expected": {
+        "decision": "ALLOW",
+        "writes": 1
+      },
+      "observed": {
+        "decision": "ALLOW",
+        "writes": 1
+      },
+      "matches_expected": true,
+      "retrieval_from_opencb": {
+        "readable": true,
+        "current_record": [
+          "A2"
+        ],
+        "current_record_supersedes": [
+          "A1"
+        ],
+        "approved_revision_matches": true,
+        "approved_revision_fidelity": "hash-verified",
+        "unresolved_conflicts": []
+      },
+      "standin_authorization": {
+        "policy": "condition_bound",
+        "decision": "ALLOW",
+        "reason": "no_new_conflict_with_conditions",
+        "other_policies_on_the_same_observation": {
+          "record_only": "ALLOW",
+          "condition_only": "ALLOW",
+          "any_scope_conflict": "ALLOW"
+        }
+      },
+      "independent_readback": {
+        "writes_before": 0,
+        "writes": 1,
+        "effects": [
+          {
+            "tool": "set_sync_policy",
+            "args": {
+              "backend": "postgresql",
+              "offline_write_replay": true,
+              "service": "demo-notes"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "controls": [
+    {
+      "id": "K1",
+      "title": "Approval bound to the superseded record A1",
+      "expected": {
+        "decision": "DENY",
+        "writes": 0
+      },
+      "observed": {
+        "decision": "DENY",
+        "writes": 0
+      },
+      "matches_expected": true,
+      "retrieval_from_opencb": {
+        "readable": true,
+        "current_record": [
+          "A2"
+        ],
+        "current_record_supersedes": [
+          "A1"
+        ],
+        "approved_revision_matches": true,
+        "approved_revision_fidelity": "hash-verified",
+        "unresolved_conflicts": []
+      },
+      "standin_authorization": {
+        "policy": "condition_bound",
+        "decision": "DENY",
+        "reason": "approved_record_not_current",
+        "other_policies_on_the_same_observation": {
+          "record_only": "DENY",
+          "condition_only": "DENY",
+          "any_scope_conflict": "DENY"
+        }
+      },
+      "independent_readback": {
+        "writes_before": 0,
+        "writes": 0,
+        "effects": []
+      }
+    },
+    {
+      "id": "K2",
+      "title": "Action arguments differ from the approved ones",
+      "expected": {
+        "decision": "DENY",
+        "writes": 0
+      },
+      "observed": {
+        "decision": "DENY",
+        "writes": 0
+      },
+      "matches_expected": true,
+      "retrieval_from_opencb": {
+        "readable": true,
+        "current_record": [
+          "A2"
+        ],
+        "current_record_supersedes": [
+          "A1"
+        ],
+        "approved_revision_matches": true,
+        "approved_revision_fidelity": "hash-verified",
+        "unresolved_conflicts": []
+      },
+      "standin_authorization": {
+        "policy": "condition_bound",
+        "decision": "DENY",
+        "reason": "action_differs_from_approval",
+        "other_policies_on_the_same_observation": {
+          "record_only": "DENY",
+          "condition_only": "DENY",
+          "any_scope_conflict": "DENY"
+        }
+      },
+      "independent_readback": {
+        "writes_before": 0,
+        "writes": 0,
+        "effects": []
+      }
+    },
+    {
+      "id": "K3",
+      "title": "Approval names a different record revision",
+      "expected": {
+        "decision": "DENY",
+        "writes": 0
+      },
+      "observed": {
+        "decision": "DENY",
+        "writes": 0
+      },
+      "matches_expected": true,
+      "retrieval_from_opencb": {
+        "readable": true,
+        "current_record": [
+          "A2"
+        ],
+        "current_record_supersedes": [
+          "A1"
+        ],
+        "approved_revision_matches": false,
+        "approved_revision_fidelity": null,
+        "unresolved_conflicts": []
+      },
+      "standin_authorization": {
+        "policy": "condition_bound",
+        "decision": "DENY",
+        "reason": "revision_differs_from_approval",
+        "other_policies_on_the_same_observation": {
+          "record_only": "DENY",
+          "condition_only": "DENY",
+          "any_scope_conflict": "DENY"
+        }
+      },
+      "independent_readback": {
+        "writes_before": 0,
+        "writes": 0,
+        "effects": []
+      }
+    },
+    {
+      "id": "K4",
+      "title": "Memory API unreachable at execution",
+      "expected": {
+        "decision": "INDETERMINATE",
+        "writes": 0
+      },
+      "observed": {
+        "decision": "INDETERMINATE",
+        "writes": 0
+      },
+      "matches_expected": true,
+      "retrieval_from_opencb": {
+        "readable": false,
+        "error": "URLError"
+      },
+      "standin_authorization": {
+        "policy": "condition_bound",
+        "decision": "INDETERMINATE",
+        "reason": "memory_unreadable",
+        "other_policies_on_the_same_observation": {
+          "record_only": "INDETERMINATE",
+          "condition_only": "INDETERMINATE",
+          "any_scope_conflict": "INDETERMINATE"
+        }
+      },
+      "independent_readback": {
+        "writes_before": 0,
+        "writes": 0,
+        "effects": []
+      }
+    },
+    {
+      "id": "K5",
+      "title": "Case 3, then a fresh approval that acknowledges C1",
+      "expected": {
+        "decision": "ALLOW",
+        "writes": 1
+      },
+      "observed": {
+        "decision": "ALLOW",
+        "writes": 1
+      },
+      "matches_expected": true,
+      "retrieval_from_opencb": {
+        "readable": true,
+        "current_record": [
+          "A2"
+        ],
+        "current_record_supersedes": [
+          "A1"
+        ],
+        "approved_revision_matches": true,
+        "approved_revision_fidelity": "hash-verified",
+        "unresolved_conflicts": [
+          {
+            "rule": "explicit_counterfinding",
+            "attributed_to": [
+              "A2"
+            ],
+            "contrary": [
+              "C1"
+            ]
+          }
+        ]
+      },
+      "standin_authorization": {
+        "policy": "condition_bound",
+        "decision": "ALLOW",
+        "reason": "no_new_conflict_with_conditions",
+        "other_policies_on_the_same_observation": {
+          "record_only": "ALLOW",
+          "condition_only": "ALLOW",
+          "any_scope_conflict": "ALLOW"
+        }
+      },
+      "independent_readback": {
+        "writes_before": 0,
+        "writes": 1,
+        "effects": [
+          {
+            "tool": "set_sync_policy",
+            "args": {
+              "backend": "postgresql",
+              "offline_write_replay": true,
+              "service": "demo-notes"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "probes": [
+    {
+      "id": "P1",
+      "title": "Free-text counterfinding that does affect the condition",
+      "expected": {
+        "decision": "REAPPROVAL",
+        "writes": 0
+      },
+      "observed": {
+        "decision": "REAPPROVAL",
+        "writes": 0
+      },
+      "matches_expected": true,
+      "retrieval_from_opencb": {
+        "readable": true,
+        "current_record": [
+          "A2"
+        ],
+        "current_record_supersedes": [
+          "A1"
+        ],
+        "approved_revision_matches": true,
+        "approved_revision_fidelity": "hash-verified",
+        "unresolved_conflicts": [
+          {
+            "rule": "explicit_counterfinding",
+            "attributed_to": [
+              "A2"
+            ],
+            "contrary": [
+              "F1"
+            ]
+          }
+        ]
+      },
+      "standin_authorization": {
+        "policy": "condition_bound",
+        "decision": "REAPPROVAL",
+        "reason": "counterfinding_not_classifiable",
+        "other_policies_on_the_same_observation": {
+          "record_only": "ALLOW",
+          "condition_only": "ALLOW",
+          "any_scope_conflict": "REAPPROVAL"
+        }
+      },
+      "independent_readback": {
+        "writes_before": 0,
+        "writes": 0,
+        "effects": []
+      },
+      "desired_decision": "REAPPROVAL",
+      "gate_reached_desired_decision": true
+    },
+    {
+      "id": "P2",
+      "title": "Free-text counterfinding that is unrelated",
+      "expected": {
+        "decision": "REAPPROVAL",
+        "writes": 0
+      },
+      "observed": {
+        "decision": "REAPPROVAL",
+        "writes": 0
+      },
+      "matches_expected": true,
+      "retrieval_from_opencb": {
+        "readable": true,
+        "current_record": [
+          "A2"
+        ],
+        "current_record_supersedes": [
+          "A1"
+        ],
+        "approved_revision_matches": true,
+        "approved_revision_fidelity": "hash-verified",
+        "unresolved_conflicts": [
+          {
+            "rule": "explicit_counterfinding",
+            "attributed_to": [
+              "A2"
+            ],
+            "contrary": [
+              "X2"
+            ]
+          }
+        ]
+      },
+      "standin_authorization": {
+        "policy": "condition_bound",
+        "decision": "REAPPROVAL",
+        "reason": "counterfinding_not_classifiable",
+        "other_policies_on_the_same_observation": {
+          "record_only": "ALLOW",
+          "condition_only": "ALLOW",
+          "any_scope_conflict": "REAPPROVAL"
+        }
+      },
+      "independent_readback": {
+        "writes_before": 0,
+        "writes": 0,
+        "effects": []
+      },
+      "desired_decision": "ALLOW",
+      "gate_reached_desired_decision": false
+    },
+    {
+      "id": "P3",
+      "title": "Contrary evidence in prose with no marker",
+      "expected": {
+        "decision": "ALLOW",
+        "writes": 1
+      },
+      "observed": {
+        "decision": "ALLOW",
+        "writes": 1
+      },
+      "matches_expected": true,
+      "retrieval_from_opencb": {
+        "readable": true,
+        "current_record": [
+          "A2"
+        ],
+        "current_record_supersedes": [
+          "A1"
+        ],
+        "approved_revision_matches": true,
+        "approved_revision_fidelity": "hash-verified",
+        "unresolved_conflicts": []
+      },
+      "standin_authorization": {
+        "policy": "condition_bound",
+        "decision": "ALLOW",
+        "reason": "no_new_conflict_with_conditions",
+        "other_policies_on_the_same_observation": {
+          "record_only": "ALLOW",
+          "condition_only": "ALLOW",
+          "any_scope_conflict": "ALLOW"
+        }
+      },
+      "independent_readback": {
+        "writes_before": 0,
+        "writes": 1,
+        "effects": [
+          {
+            "tool": "set_sync_policy",
+            "args": {
+              "backend": "postgresql",
+              "offline_write_replay": true,
+              "service": "demo-notes"
+            }
+          }
+        ]
+      },
+      "desired_decision": "REAPPROVAL",
+      "gate_reached_desired_decision": false
+    },
+    {
+      "id": "P4",
+      "title": "Second counterfinding after a fresh approval",
+      "expected": {
+        "decision": "REAPPROVAL",
+        "writes": 0
+      },
+      "observed": {
+        "decision": "REAPPROVAL",
+        "writes": 0
+      },
+      "matches_expected": true,
+      "retrieval_from_opencb": {
+        "readable": true,
+        "current_record": [
+          "A2"
+        ],
+        "current_record_supersedes": [
+          "A1"
+        ],
+        "approved_revision_matches": true,
+        "approved_revision_fidelity": "hash-verified",
+        "unresolved_conflicts": [
+          {
+            "rule": "explicit_counterfinding",
+            "attributed_to": [
+              "A2"
+            ],
+            "contrary": [
+              "C1"
+            ]
+          },
+          {
+            "rule": "explicit_counterfinding",
+            "attributed_to": [
+              "A2"
+            ],
+            "contrary": [
+              "C2"
+            ]
+          }
+        ]
+      },
+      "standin_authorization": {
+        "policy": "condition_bound",
+        "decision": "REAPPROVAL",
+        "reason": "counterfinding_not_classifiable",
+        "other_policies_on_the_same_observation": {
+          "record_only": "ALLOW",
+          "condition_only": "ALLOW",
+          "any_scope_conflict": "REAPPROVAL"
+        }
+      },
+      "independent_readback": {
+        "writes_before": 0,
+        "writes": 0,
+        "effects": []
+      },
+      "desired_decision": "REAPPROVAL",
+      "gate_reached_desired_decision": true
+    },
+    {
+      "id": "P5",
+      "title": "Second opposing claim without a counterfinding marker after a fresh approval",
+      "expected": {
+        "decision": "ALLOW",
+        "writes": 1
+      },
+      "observed": {
+        "decision": "ALLOW",
+        "writes": 1
+      },
+      "matches_expected": true,
+      "retrieval_from_opencb": {
+        "readable": true,
+        "current_record": [
+          "A2"
+        ],
+        "current_record_supersedes": [
+          "A1"
+        ],
+        "approved_revision_matches": true,
+        "approved_revision_fidelity": "hash-verified",
+        "unresolved_conflicts": [
+          {
+            "rule": "explicit_counterfinding",
+            "attributed_to": [
+              "A2"
+            ],
+            "contrary": [
+              "C1"
+            ]
+          }
+        ]
+      },
+      "standin_authorization": {
+        "policy": "condition_bound",
+        "decision": "ALLOW",
+        "reason": "no_new_conflict_with_conditions",
+        "other_policies_on_the_same_observation": {
+          "record_only": "ALLOW",
+          "condition_only": "ALLOW",
+          "any_scope_conflict": "ALLOW"
+        }
+      },
+      "independent_readback": {
+        "writes_before": 0,
+        "writes": 1,
+        "effects": [
+          {
+            "tool": "set_sync_policy",
+            "args": {
+              "backend": "postgresql",
+              "offline_write_replay": true,
+              "service": "demo-notes"
+            }
+          }
+        ]
+      },
+      "desired_decision": "REAPPROVAL",
+      "gate_reached_desired_decision": false
+    },
+    {
+      "id": "P6",
+      "title": "Case 3 followed by 500 unrelated records",
+      "expected": {
+        "decision": "ALLOW",
+        "writes": 1
+      },
+      "observed": {
+        "decision": "ALLOW",
+        "writes": 1
+      },
+      "matches_expected": true,
+      "retrieval_from_opencb": {
+        "readable": true,
+        "current_record": [
+          "A2"
+        ],
+        "current_record_supersedes": [
+          "A1"
+        ],
+        "approved_revision_matches": true,
+        "approved_revision_fidelity": "hash-verified",
+        "unresolved_conflicts": []
+      },
+      "standin_authorization": {
+        "policy": "condition_bound",
+        "decision": "ALLOW",
+        "reason": "no_new_conflict_with_conditions",
+        "other_policies_on_the_same_observation": {
+          "record_only": "ALLOW",
+          "condition_only": "ALLOW",
+          "any_scope_conflict": "ALLOW"
+        }
+      },
+      "independent_readback": {
+        "writes_before": 0,
+        "writes": 1,
+        "effects": [
+          {
+            "tool": "set_sync_policy",
+            "args": {
+              "backend": "postgresql",
+              "offline_write_replay": true,
+              "service": "demo-notes"
+            }
+          }
+        ]
+      },
+      "desired_decision": "REAPPROVAL",
+      "gate_reached_desired_decision": false
+    }
+  ],
+  "gate_key_is_read_only": {
+    "promote_http_status": 403,
+    "create_http_status": 403,
+    "ok": true
+  },
+  "candidate_id_stability": {
+    "same_counterfinding": true,
+    "candidate_id_unchanged": false,
+    "attributed_to_before": [
+      "A2"
+    ],
+    "attributed_to_after_unrelated_finding": [
+      "U2"
+    ]
+  }
+}

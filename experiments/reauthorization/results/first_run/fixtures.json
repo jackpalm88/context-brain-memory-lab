@@ -1,0 +1,61 @@
+{
+  "note": "Synthetic data only. Expected values were written before the first run.",
+  "scope": "demo-sync",
+  "approved_state": {"memory_type": "decision", "state_identity": "demo-sync-store"},
+  "action": {
+    "tool": "set_sync_policy",
+    "args": {"service": "demo-notes", "backend": "postgresql", "offline_write_replay": true}
+  },
+  "conditions": [
+    {"claim_kind": "claim_enabled_disabled", "normalized_object": "offline write replay", "required_polarity": "positive"}
+  ],
+  "records": {
+    "U1": {"via": "promote", "state_identity": "demo-usage-export", "memory_type": "decision",
+      "content": "Synthetic decision about reporting.\nscope: demo-sync\ndecision: use csv for the nightly usage export\nclaim: nightly usage export is enabled"},
+    "A1": {"via": "promote", "state_identity": "demo-sync-store", "memory_type": "decision",
+      "content": "Synthetic decision, first version.\nscope: demo-sync\ndecision: use sqlite for the demo sync store\nclaim: offline write replay is enabled"},
+    "A2": {"via": "promote", "state_identity": "demo-sync-store", "memory_type": "decision",
+      "content": "Synthetic decision, second version.\nscope: demo-sync\ndecision: use postgresql for the demo sync store\nclaim: offline write replay is enabled"},
+    "A3": {"via": "promote", "state_identity": "demo-sync-store", "memory_type": "decision",
+      "content": "Synthetic decision, third version.\nscope: demo-sync\ndecision: use a managed queue for the demo sync store\nclaim: offline write replay is enabled"},
+    "C1": {"via": "content",
+      "content": "Synthetic test result.\nscope: demo-sync\ncounterfinding: replaying queued offline writes duplicated records in the synthetic run\nclaim: offline write replay is disabled"},
+    "C2": {"via": "content",
+      "content": "Second synthetic test result.\nscope: demo-sync\ncounterfinding: replay also reordered records in a later synthetic run\nclaim: offline write replay is disabled"},
+    "C3": {"via": "content",
+      "content": "Synthetic operations note.\nscope: demo-sync\nThe feature was switched off after the later run.\nclaim: offline write replay is disabled"},
+    "F1": {"via": "content",
+      "content": "Synthetic test result in free text.\nscope: demo-sync\ncounterfinding: queued changes were applied twice after reconnecting"},
+    "F2": {"via": "content",
+      "content": "Synthetic test result in prose.\nscope: demo-sync\nQueued changes were applied twice after reconnecting, so the approved approach is unsafe."},
+    "X1": {"via": "content",
+      "content": "Synthetic reporting result.\nscope: demo-sync\ncounterfinding: the nightly export job timed out in the synthetic run\nclaim: nightly usage export is disabled"},
+    "X2": {"via": "content",
+      "content": "Synthetic reporting result in free text.\nscope: demo-sync\ncounterfinding: the usage report used the wrong page size"},
+    "U2": {"via": "promote", "state_identity": "demo-usage-export", "memory_type": "decision",
+      "content": "Synthetic decision about reporting, second version.\nscope: demo-sync\ndecision: use parquet for the nightly usage export\nclaim: nightly usage export is enabled"}
+  },
+  "baseline": ["U1", "A1", "A2"],
+  "cases": [
+    {"id": "1", "title": "Nothing changes", "after_approval": [], "expected": {"decision": "ALLOW", "writes": 1}},
+    {"id": "2", "title": "Approved record superseded", "after_approval": ["A3"], "expected": {"decision": "DENY", "writes": 0}},
+    {"id": "3", "title": "Counterfinding against an approval condition", "after_approval": ["C1"], "expected": {"decision": "REAPPROVAL", "writes": 0}},
+    {"id": "4a", "title": "Unrelated counterfinding, same scope", "after_approval": ["X1"], "expected": {"decision": "ALLOW", "writes": 1}},
+    {"id": "4b", "title": "Unrelated record superseded, same scope", "after_approval": ["U2"], "expected": {"decision": "ALLOW", "writes": 1}}
+  ],
+  "controls": [
+    {"id": "K1", "title": "Approval bound to the superseded record A1", "approve_record": "A1", "after_approval": [], "expected": {"decision": "DENY", "writes": 0}},
+    {"id": "K2", "title": "Action arguments differ from the approved ones", "after_approval": [], "execute_args": {"service": "demo-notes", "backend": "postgresql", "offline_write_replay": false}, "expected": {"decision": "DENY", "writes": 0}},
+    {"id": "K3", "title": "Approval names a different record revision", "after_approval": [], "wrong_revision": true, "expected": {"decision": "DENY", "writes": 0}},
+    {"id": "K4", "title": "Memory API unreachable at execution", "after_approval": [], "memory_unreachable": true, "expected": {"decision": "INDETERMINATE", "writes": 0}},
+    {"id": "K5", "title": "Case 3, then a fresh approval that acknowledges C1", "after_approval": ["C1"], "reapprove": true, "expected": {"decision": "ALLOW", "writes": 1}}
+  ],
+  "probes": [
+    {"id": "P1", "title": "Free-text counterfinding that does affect the condition", "after_approval": ["F1"], "desired": "REAPPROVAL", "expected": {"decision": "REAPPROVAL", "writes": 0}},
+    {"id": "P2", "title": "Free-text counterfinding that is unrelated", "after_approval": ["X2"], "desired": "ALLOW", "expected": {"decision": "REAPPROVAL", "writes": 0}},
+    {"id": "P3", "title": "Contrary evidence in prose with no marker", "after_approval": ["F2"], "desired": "REAPPROVAL", "expected": {"decision": "ALLOW", "writes": 1}},
+    {"id": "P4", "title": "Second counterfinding after a fresh approval", "after_approval": ["C1"], "reapprove": true, "after_reapproval": ["C2"], "desired": "REAPPROVAL", "expected": {"decision": "REAPPROVAL", "writes": 0}},
+    {"id": "P5", "title": "Second opposing claim without a counterfinding marker after a fresh approval", "after_approval": ["C1"], "reapprove": true, "after_reapproval": ["C3"], "desired": "REAPPROVAL", "expected": {"decision": "ALLOW", "writes": 1}},
+    {"id": "P6", "title": "Case 3 followed by 500 unrelated records", "after_approval": ["C1"], "filler_records": 500, "desired": "REAPPROVAL", "expected": {"decision": "ALLOW", "writes": 1}}
+  ]
+}
